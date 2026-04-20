@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>公务员业务流程熟悉度评估</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h1 { color: #fff; font-size: 24px; margin-bottom: 8px; }
+    .header p { color: rgba(255,255,255,0.8); font-size: 14px; }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; color: #333; font-size: 14px; margin-bottom: 8px; font-weight: 500; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 12px 16px; border: 1px solid #ddd;
+      border-radius: 10px; font-size: 14px; background: #fff;
+    }
+    .form-group input:focus { outline: none; border-color: #667eea; }
+
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 25px;
+      font-size: 16px; cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary { background: #667eea; color: #fff; }
+    .btn-secondary { background: #f5f5f5; color: #666; }
+    .btn-group { display: flex; gap: 12px; }
+    .btn-group .btn { flex: 1; }
+
+    .progress { margin-bottom: 20px; }
+    .progress-text { color: rgba(255,255,255,0.8); font-size: 12px; margin-bottom: 8px; }
+    .progress-bar { height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #fff; transition: width 0.3s; }
+
+    .question-card { display: none; }
+    .question-card.active { display: block; }
+    .question-title { color: #333; font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+    .question-desc { color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+
+    .score-options { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .score-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid #ddd;
+      background: #fff; font-size: 16px; color: #666; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .score-btn.active { background: #667eea; color: #fff; border-color: #667eea; }
+    .score-labels { display: flex; justify-content: space-between; color: #999; font-size: 12px; }
+
+    .follow-up { margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; }
+    .follow-up-title { color: #333; font-size: 14px; margin-bottom: 10px; }
+    .follow-up textarea {
+      width: 100%; height: 100px; padding: 12px; border: 1px solid #ddd;
+      border-radius: 10px; font-size: 14px; resize: none; font-family: inherit;
+    }
+
+    .scenario-card { display: none; }
+    .scenario-card.active { display: block; }
+    .scenario-label { color: #667eea; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .scenario-content { background: #f8f9fa; padding: 16px; border-radius: 10px; color: #333; font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+
+    .complete-card { text-align: center; padding: 40px 20px; }
+    .complete-icon { font-size: 60px; }
+    .complete-title { color: #333; font-size: 20px; margin: 20px 0 10px; }
+    .complete-desc { color: #666; font-size: 14px; margin-bottom: 30px; }
+
+    .result-card { display: none; }
+    .result-card.active { display: block; }
+    .result-header { text-align: center; margin-bottom: 24px; }
+    .result-header h2 { color: #333; font-size: 20px; }
+    .result-position { color: #667eea; font-size: 14px; margin-top: 8px; }
+
+    .score-circle {
+      width: 140px; height: 140px; border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+    }
+    .score-num { color: #fff; font-size: 42px; font-weight: bold; }
+    .score-unit { color: rgba(255,255,255,0.8); font-size: 16px; }
+    .score-desc { color: #666; font-size: 14px; text-align: center; }
+
+    .dimension-item { margin-bottom: 16px; }
+    .dimension-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .dimension-name { color: #333; font-size: 13px; }
+    .dimension-score { color: #667eea; font-size: 13px; }
+    .dimension-bar { height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+    .dimension-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 4px; transition: width 0.5s; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 标题 -->
+    <div class="header" id="header">
+      <h1>公务员业务流程熟悉度评估</h1>
+      <p>评估您对自身业务流程的掌握程度</p>
+    </div>
+
+    <!-- 基本信息 -->
+    <div class="card" id="infoCard">
+      <div class="form-group">
+        <label>姓名（选填）</label>
+        <input type="text" id="name" placeholder="请输入姓名">
+      </div>
+      <div class="form-group">
+        <label>岗位名称 *</label>
+        <input type="text" id="position" placeholder="请输入岗位名称" required>
+      </div>
+      <div class="form-group">
+        <label>工作年限</label>
+        <select id="years">
+          <option value="1年以下">1年以下</option>
+          <option value="1-3年">1-3年</option>
+          <option value="3-5年">3-5年</option>
+          <option value="5-10年">5-10年</option>
+          <option value="10年以上" selected>10年以上</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="startAssessment()">开始评估</button>
+    </div>
+
+    <!-- 问题 -->
+    <div class="question-card" id="questionCard">
+      <div class="progress">
+        <div class="progress-text">第 <span id="qNum">1</span>/<span id="qTotal">6</span> 题</div>
+        <div class="progress-bar"><div class="progress-fill" id="qProgress" style="width: 16%"></div></div>
+      </div>
+      <div class="card">
+        <div class="question-title" id="qTitle"></div>
+        <div class="question-desc" id="qDesc"></div>
+        <div class="score-options" id="scoreOptions"></div>
+        <div class="score-labels"><span>不熟悉</span><span>非常熟悉</span></div>
+        <div class="follow-up" id="followUpDiv">
+          <div class="follow-up-title" id="followUpTitle"></div>
+          <textarea id="followUpInput" placeholder="请输入您的回答..."></textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">上一题</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">下一题</button>
+      </div>
+    </div>
+
+    <!-- 场景题 -->
+    <div class="scenario-card" id="scenarioCard">
+      <div class="progress">
+        <div class="progress-text">场景 <span id="sNum">1</span>/<span id="sTotal">5</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="sProgress" style="width: 20%"></div></div>
+      </div>
+      <div class="card">
+        <div class="scenario-label">场景模拟</div>
+        <div class="scenario-content" id="sContent"></div>
+        <div class="follow-up">
+          <div class="follow-up-title">请描述您的应对方式：</div>
+          <textarea id="scenarioInput" placeholder="请详细描述您会如何处理这个场景..."></textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="prevScenario()">上一题</button>
+        <button class="btn btn-primary" id="sNextBtn" onclick="nextScenario()">下一题</button>
+      </div>
+    </div>
+
+    <!-- 完成 -->
+    <div class="card complete-card" id="completeCard">
+      <div class="complete-icon">✓</div>
+      <div class="complete-title">评估完成</div>
+      <div class="complete-desc">感谢您的参与，点击查看评估结果</div>
+      <button class="btn btn-primary" onclick="showResult()">查看结果</button>
+      <button class="btn btn-secondary" onclick="restart()" style="margin-top:10px">重新评估</button>
+    </div>
+
+    <!-- 结果 -->
+    <div class="result-card" id="resultCard">
+      <div class="card">
+        <div class="result-header">
+          <h2>评估结果</h2>
+          <div class="result-position" id="rPosition"></div>
+        </div>
+        <div class="score-circle">
+          <div><span class="score-num" id="rScore">0</span><span class="score-unit">/10</span></div>
+        </div>
+        <div class="score-desc" id="rDesc"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:bold;color:#333;margin-bottom:16px;">各维度评分</div>
+        <div id="dimensions"></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="copyResult()">复制报告</button>
+        <button class="btn btn-primary" onclick="restart()">重新评估</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { title: '任务接收', desc: '您是否清楚上级任务的来源和传达路径？能否准确理解任务要求和目标？', followUp: '请简要描述您通常如何接收和理解上级任务：' },
+      { title: '执行规划', desc: '您能否清晰描述任务的执行步骤？是否有风险预判意识？', followUp: '请描述您接到任务后的第一步工作是什么：' },
+      { title: '流程完整性', desc: '从收任务到完成汇报的全流程，您能否完整串起来？', followUp: '请用几句话描述您工作的完整流程：' },
+      { title: '关键节点', desc: '您是否清楚工作流程中最关键的几个节点？', followUp: '您认为这个工作中最重要的三个节点是什么？' },
+      { title: '资源协调', desc: '您是否知道完成工作需要哪些资源和配合？', followUp: '工作中需要其他部门配合时，您通常怎么做？' },
+      { title: '汇报机制', desc: '您是否清楚应该在哪些节点进行汇报？', followUp: '任务完成后，您通常向谁、通过什么方式汇报？' }
+    ];
+
+    const scenarios = [
+      '假设您正在处理一项紧急任务，领导突然介入并改变了任务要求，您会如何处理？',
+      '如果您负责的工作出现意外情况，无法按时完成，您会怎么做？',
+      '当您需要其他部门配合但对方不配合时，您会如何处理？',
+      '如果领导对您当前的工作方式提出质疑，您怎么回应？',
+      '当工作出现失误或被上级批评时，您会如何应对？'
+    ];
+
+    let currentQ = 0, currentS = 0;
+    let answers = {}, followUps = {}, scenarioAnswers = {};
+
+    function $(id) { return document.getElementById(id); }
+
+    function startAssessment() {
+      const pos = $('position').value.trim();
+      if (!pos) { alert('请输入岗位名称'); return; }
+      $('infoCard').classList.add('hidden');
+      $('questionCard').classList.add('active');
+      showQuestion(0);
+    }
+
+    function showQuestion(idx) {
+      currentQ = idx;
+      const q = questions[idx];
+      $('qNum').textContent = idx + 1;
+      $('qTotal').textContent = questions.length;
+      $('qProgress').style.width = ((idx + 1) / questions.length * 100) + '%';
+      $('qTitle').textContent = q.title;
+      $('qDesc').textContent = q.desc;
+      $('followUpTitle').textContent = q.followUp;
+      $('followUpInput').value = followUps[idx] || '';
+
+      // 评分按钮
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<button class="score-btn ${answers[idx] === i ? 'active' : ''}" onclick="selectScore(${i})">${i}</button>`;
+      }
+      $('scoreOptions').innerHTML = html;
+      $('followUpInput').oninput = (e) => followUps[idx] = e.target.value;
+
+      $('prevBtn').style.display = idx > 0 ? 'block' : 'none';
+      $('nextBtn').textContent = idx === questions.length - 1 ? '提交' : '下一题';
+    }
+
+    function selectScore(score) {
+      answers[currentQ] = score;
+      showQuestion(currentQ);
+    }
+
+    function nextQuestion() {
+      if (!answers[currentQ]) { alert('请选择评分'); return; }
+      if (currentQ < questions.length - 1) {
+        showQuestion(currentQ + 1);
+      } else {
+        $('questionCard').classList.remove('active');
+        $('scenarioCard').classList.add('active');
+        showScenario(0);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQ > 0) showQuestion(currentQ - 1);
+    }
+
+    function showScenario(idx) {
+      currentS = idx;
+      $('sNum').textContent = idx + 1;
+      $('sTotal').textContent = scenarios.length;
+      $('sProgress').style.width = ((idx + 1) / scenarios.length * 100) + '%';
+      $('sContent').textContent = scenarios[idx];
+      $('scenarioInput').value = scenarioAnswers[idx] || '';
+      $('scenarioInput').oninput = (e) => scenarioAnswers[idx] = e.target.value;
+      $('sNextBtn').textContent = idx === scenarios.length - 1 ? '完成' : '下一题';
+    }
+
+    function nextScenario() {
+      if (currentS < scenarios.length - 1) {
+        showScenario(currentS + 1);
+      } else {
+        $('scenarioCard').classList.remove('active');
+        $('completeCard').classList.add('active');
+        $('header').classList.add('hidden');
+      }
+    }
+
+    function prevScenario() {
+      if (currentS > 0) showScenario(currentS - 1);
+    }
+
+    function showResult() {
+      $('completeCard').classList.remove('active');
+      $('resultCard').classList.add('active');
+
+      const pos = $('position').value;
+      $('rPosition').textContent = pos;
+
+      // 计算总分
+      let total = 0, count = 0;
+      Object.values(answers).forEach(s => { total += s; count++; });
+      const avg = count > 0 ? (total / count * 2).toFixed(1) : 0;
+      $('rScore').textContent = avg;
+
+      let desc = '';
+      if (avg >= 8) desc = '优秀 - 您对业务流程非常熟悉，工作有条不紊';
+      else if (avg >= 6) desc = '良好 - 您对业务流程较为熟悉，可进一步优化';
+      else if (avg >= 4) desc = '一般 - 您对业务流程有一定了解，需加强系统性';
+      else desc = '待提升 - 建议系统学习业务流程，加强关键节点认知';
+      $('rDesc').textContent = desc;
+
+      // 各维度
+      let html = '';
+      questions.forEach((q, i) => {
+        const score = answers[i] || 0;
+        html += `<div class="dimension-item">
+          <div class="dimension-header"><span class="dimension-name">${q.title}</span><span class="dimension-score">${score}/5</span></div>
+          <div class="dimension-bar"><div class="dimension-fill" style="width:${score*20}%"></div></div>
+        </div>`;
+      });
+      $('dimensions').innerHTML = html;
+    }
+
+    function copyResult() {
+      const pos = $('position').value;
+      const score = $('rScore').textContent;
+      const desc = $('rDesc').textContent;
+      let text = `【业务流程评估报告】\n岗位：${pos}\n综合评分：${score}/10\n${desc}\n\n各维度评分：\n`;
+      questions.forEach((q, i) => { text += `- ${q.title}: ${answers[i] || 0}/5\n`; });
+      text += '\n回答摘要：\n';
+      Object.values(followUps).forEach(a => { if(a) text += `- ${a}\n`; });
+      text += '\n场景应对：\n';
+      Object.values(scenarioAnswers).forEach(a => { if(a) text += `- ${a}\n`; });
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => alert('报告已复制到剪贴板'));
+      } else {
+        alert('复制失败，请长按选择复制');
+      }
+    }
+
+    function restart() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
